@@ -7,6 +7,7 @@ import {
   FileText,
   GraduationCap,
   LayoutDashboard,
+  NotebookPen,
   Settings,
   User,
   Users,
@@ -45,8 +46,10 @@ export const portalNavigation: Record<PortalRole, PortalNavItem[]> = {
   teacher: [
     { label: "Dashboard", href: "/teacher/dashboard", icon: LayoutDashboard },
     { label: "My Class", href: "/teacher/my-classes", icon: GraduationCap },
+    { label: "Result", href: "/teacher/result", icon: NotebookPen },
     { label: "Take Attendance", href: "/teacher/my-classes", icon: ClipboardList },
     { label: "Reports", href: "/teacher/attendance-history", icon: BarChart3 },
+    { label: "Notices", href: "/teacher/notices", icon: Bell },
     { label: "Profile", href: "/teacher/profile", icon: User },
     { label: "Settings", href: "/teacher/settings", icon: Settings },
   ],

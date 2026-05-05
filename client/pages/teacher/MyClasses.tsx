@@ -39,14 +39,16 @@ export default function MyClasses() {
     const teacherClasses = teacherData.classIds
       .map((classId: string) => {
         const classData = getClassById(classId);
-        const students = getStudentsByClass(classId);
-        return {
-          ...classData,
-          studentCount: students.length,
-          students,
-        };
+        const roster = getStudentsByClass(classId);
+        return classData
+          ? {
+              ...classData,
+              studentCount: roster.length,
+              students: roster,
+            }
+          : undefined;
       })
-      .filter((c: any) => c !== undefined);
+      .filter((c): c is NonNullable<typeof c> => Boolean(c));
 
     setClasses(teacherClasses);
     setIsLoading(false);

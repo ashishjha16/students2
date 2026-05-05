@@ -18,6 +18,7 @@ import StudentManagement from "./pages/admin/StudentManagement";
 import TeacherManagement from "./pages/admin/TeacherManagement";
 import LeaveRequests from "./pages/admin/LeaveRequests";
 import AttendanceReports from "./pages/admin/AttendanceReports";
+import AdminNotices from "./pages/admin/AdminNotices";
 
 // Teacher Pages
 import TeacherLogin from "./pages/teacher/TeacherLogin";
@@ -26,6 +27,8 @@ import TeacherDashboard from "./pages/teacher/TeacherDashboard";
 import MyClasses from "./pages/teacher/MyClasses";
 import ClassAttendance from "./pages/teacher/ClassAttendance";
 import AttendanceHistory from "./pages/teacher/AttendanceHistory";
+import TeacherNotices from "./pages/teacher/TeacherNotices";
+import TeacherResults from "./pages/teacher/TeacherResults";
 import ProtectedPortalPlaceholder from "./components/ProtectedPortalPlaceholder";
 
 // Student Pages
@@ -35,6 +38,7 @@ import StudentDashboard from "./pages/student/StudentDashboard";
 import StudentAttendanceDetails from "./pages/student/AttendanceDetails";
 import ApplyLeave from "./pages/student/ApplyLeave";
 import LeaveStatus from "./pages/student/LeaveStatus";
+import StudentNotices from "./pages/student/StudentNotices";
 
 const queryClient = new QueryClient();
 
@@ -56,16 +60,7 @@ const App = () => (
             <Route path="/admin/teachers" element={<TeacherManagement />} />
             <Route path="/admin/leave-requests" element={<LeaveRequests />} />
             <Route path="/admin/attendance-reports" element={<AttendanceReports />} />
-            <Route
-              path="/admin/notices"
-              element={
-                <ProtectedPortalPlaceholder
-                  role="admin"
-                  title="Admin Notices"
-                  description="This section is ready for institution-wide announcements and admin communication."
-                />
-              }
-            />
+            <Route path="/admin/notices" element={<AdminNotices />} />
             <Route
               path="/admin/settings"
               element={
@@ -84,6 +79,8 @@ const App = () => (
             <Route path="/teacher/my-classes" element={<MyClasses />} />
             <Route path="/teacher/class-attendance/:classId" element={<ClassAttendance />} />
             <Route path="/teacher/attendance-history" element={<AttendanceHistory />} />
+            <Route path="/teacher/notices" element={<TeacherNotices />} />
+            <Route path="/teacher/result" element={<TeacherResults />} />
             <Route
               path="/teacher/profile"
               element={
@@ -132,16 +129,7 @@ const App = () => (
                 />
               }
             />
-            <Route
-              path="/student/notices"
-              element={
-                <ProtectedPortalPlaceholder
-                  role="student"
-                  title="Student Notices"
-                  description="This section is ready for notices, announcements, and student updates."
-                />
-              }
-            />
+            <Route path="/student/notices" element={<StudentNotices />} />
             <Route
               path="/student/settings"
               element={

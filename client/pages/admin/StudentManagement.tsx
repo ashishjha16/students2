@@ -20,6 +20,12 @@ import {
 } from "lucide-react";
 import { Student, useApp } from "@/context/AppContext";
 import PortalLayout from "@/components/PortalLayout";
+import {
+  buildDivisionSelectOptions,
+  classFilterValue,
+  DIVISION_FILTER_ALL,
+  studentMatchesYearAndDivisionFilter,
+} from "@/lib/division-filter";
 
 const YEAR_OPTIONS: Array<Student["year"] | "all"> = [
   "all",
@@ -32,10 +38,10 @@ const YEAR_OPTIONS: Array<Student["year"] | "all"> = [
 export default function StudentManagement() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { students, updateStudent, deleteStudent } = useApp();
+  const { students, classes, updateStudent, deleteStudent } = useApp();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [selectedYear, setSelectedYear] = useState<Student["year"] | "all">("all");
-  const [selectedDivision, setSelectedDivision] = useState("all");
+  const [selectedDivision, setSelectedDivision] = useState<string>(DIVISION_FILTER_ALL);
   const [searchTerm, setSearchTerm] = useState("");
   const [editingStudentId, setEditingStudentId] = useState<string | null>(null);
   const [editForm, setEditForm] = useState<Omit<Student, "id"> | null>(null);
@@ -55,38 +61,46 @@ export default function StudentManagement() {
       return;
     }
 
+    const cls = classes.find((c) => c.id === classId);
+    if (cls) {
+      setSelectedYear(cls.year);
+      setSelectedDivision(classFilterValue(cls.id));
+      return;
+    }
+
     const student = students.find((item) => item.classId === classId);
     if (student?.year) {
       setSelectedYear(student.year);
     }
     if (student?.division) {
-      setSelectedDivision(student.division);
+      setSelectedDivision(student.division.trim());
     }
-  }, [searchParams, students]);
+  }, [searchParams, students, classes]);
 
-  const divisions = useMemo(
-    () =>
-      Array.from(
-        new Set(
-          students
-            .map((student) => student.division.trim())
-            .filter(Boolean),
-        ),
-      ),
-    [students],
+  const divisionOptions = useMemo(
+    () => buildDivisionSelectOptions(classes, students, selectedYear),
+    [classes, students, selectedYear],
   );
+
+  useEffect(() => {
+    if (
+      selectedDivision !== DIVISION_FILTER_ALL &&
+      !divisionOptions.some((option) => option.value === selectedDivision)
+    ) {
+      setSelectedDivision(DIVISION_FILTER_ALL);
+    }
+  }, [divisionOptions, selectedDivision]);
 
   const filteredStudents = useMemo(() => {
     const normalizedSearch = searchTerm.trim().toLowerCase();
 
     return students.filter((student) => {
-      const matchesYear =
-        selectedYear === "all" ? true : student.year === selectedYear;
-      const matchesDivision =
-        selectedDivision === "all"
-          ? true
-          : student.division.trim().toLowerCase() ===
-            selectedDivision.trim().toLowerCase();
+      const matchesDivisionScope = studentMatchesYearAndDivisionFilter(
+        student,
+        selectedYear,
+        selectedDivision,
+        classes,
+      );
       const matchesSearch = normalizedSearch
         ? [
             student.name,
@@ -101,9 +115,9 @@ export default function StudentManagement() {
             .some((value) => value.toLowerCase().includes(normalizedSearch))
         : true;
 
-      return matchesYear && matchesDivision && matchesSearch;
+      return matchesDivisionScope && matchesSearch;
     });
-  }, [searchTerm, selectedDivision, selectedYear, students]);
+  }, [searchTerm, selectedDivision, selectedYear, students, classes]);
 
   const handleLogout = () => {
     localStorage.removeItem("adminLoggedIn");
@@ -224,6 +238,10 @@ export default function StudentManagement() {
 
           {/* Filters */}
           <Card className="mb-8">
+            <CardHeader>
+              <CardTitle>Student Filters</CardTitle>
+              <CardDescription>Filter by year and existing divisions</CardDescription>
+            </CardHeader>
             <CardContent className="pt-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Search */}
@@ -239,7 +257,10 @@ export default function StudentManagement() {
 
                 <Select
                   value={selectedYear}
-                  onValueChange={(value) => setSelectedYear(value as Student["year"] | "all")}
+                  onValueChange={(value) => {
+                    setSelectedYear(value as Student["year"] | "all");
+                    setSelectedDivision(DIVISION_FILTER_ALL);
+                  }}
                 >
                   <SelectTrigger>
                     <SelectValue placeholder="Filter by year..." />
@@ -256,14 +277,14 @@ export default function StudentManagement() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                 <Select value={selectedDivision} onValueChange={setSelectedDivision}>
-                  <SelectTrigger>
+                  <SelectTrigger disabled={divisionOptions.length === 0}>
                     <SelectValue placeholder="Filter by division..." />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Divisions</SelectItem>
-                    {divisions.map((division) => (
-                      <SelectItem key={division} value={division}>
-                        {division}
+                    <SelectItem value={DIVISION_FILTER_ALL}>All Divisions</SelectItem>
+                    {divisionOptions.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -273,13 +294,16 @@ export default function StudentManagement() {
                   variant="outline"
                   onClick={() => {
                     setSelectedYear("all");
-                    setSelectedDivision("all");
+                    setSelectedDivision(DIVISION_FILTER_ALL);
                     setSearchTerm("");
                   }}
                 >
                   Clear Filters
                 </Button>
               </div>
+              {divisionOptions.length === 0 && (
+                <p className="mt-3 text-sm text-gray-500">No divisions created yet</p>
+              )}
             </CardContent>
           </Card>
 
@@ -298,7 +322,7 @@ export default function StudentManagement() {
                 <div className="text-center py-12">
                   <Users className="w-12 h-12 text-gray-300 mx-auto mb-4" />
                   <p className="text-gray-600">
-                    {searchTerm || selectedYear !== "all" || selectedDivision !== "all"
+                    {searchTerm || selectedYear !== "all" || selectedDivision !== DIVISION_FILTER_ALL
                       ? "No students found matching your criteria"
                       : "No students registered yet"}
                   </p>

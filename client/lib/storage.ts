@@ -4,6 +4,8 @@ export const STORAGE_KEYS = {
   classes: "appClasses",
   attendance: "appAttendance",
   leaveRequests: "appLeaveRequests",
+  notices: "appNotices",
+  results: "appResults",
 } as const;
 
 const LEGACY_STORAGE_KEYS = {
